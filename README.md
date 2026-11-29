@@ -15,6 +15,7 @@ An export is often cut by date: by intake date, holding the animals admitted in 
 | Path | Contents |
 |---|---|
 | `web/` | The page and the mLOS settings template it fills in |
+| `USER_GUIDE.md` | Instructions for a visitor to the page: how it works, what to export, and each step; the page links to it near its top |
 | `pins.py` | The exact versions the site is built from: the mLOS and ShelterDataPrep commits, webR, the R packages, Pyodide, the deck builder's Python packages with their checksums, and the demo exports with their checksums and labels |
 | `build_site.py` | Downloads everything `pins.py` names and assembles the site in `_site/` |
 | `serve.py` | Serves `_site/` on this computer, for testing |
