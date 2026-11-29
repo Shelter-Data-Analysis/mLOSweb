@@ -6,7 +6,7 @@ Each release lists what changed for a visitor to the page, and whether any chang
 
 **Numbers.** One change can move a number. In step 8, an outcome type containing FOUND EXP, LOST EXP, or HOME EXP starts as not a stay, ahead of every other guess, and one containing THEFT, or ESC with no letter before it, starts as non-live. Before, LOST EXP started as non-live, FOUND EXP and HOME EXP started with no guess, and ESC and THEFT started with no guess unless another word gave one; ESCAPED was non-live then as now, and RESCUE stays other live. For Orange County's export in `OC_raw.csv.gz`, FOUND EXP (1,060 rows), LOST EXP (1,740 rows), and HOME EXP (2 rows) start as not a stay, and those rows are removed. A run that keeps the starting answers for such a type gives different results; a run whose answers set each type gives the same results. The other exports checked (`CIall_raw.csv.gz`, `IR_raw.csv.gz`, `LA_raw.csv.gz`, `LB_raw.csv.gz`, `MV_raw.csv.gz`, and San Diego County DAS's export of 2024-12-27) have no outcome type whose starting guess changes.
 
-**Text.** The top of the page links to a user guide, `USER_GUIDE.md` in the repository, which opens in a new tab: how the page works, what to export, and what to do in each step. No numbers move.
+**Text.** The top of the page links, in a green box, to a user guide, `USER_GUIDE.md` in the repository, which opens in a new tab: how the page works, what to export, and what to do in each step. No numbers move.
 
 ## 0.4.0 (2026-11-24)
 
