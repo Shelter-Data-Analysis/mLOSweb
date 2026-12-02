@@ -2,7 +2,7 @@
 
 Each release lists what changed for a visitor to the page, and whether any change can move a number in a result.
 
-## Unreleased
+## 0.6.0 (2026-12-02)
 
 **Numbers.** No numbers move. Step 3 lists the species as boxes to tick, and a run with one species ticked prepares the same data as before. Ticking more than one, such as DOG and PUPPY, keeps the rows of every species ticked; such a study was not possible before. While two or more species are ticked, "Ways to compare animals" lists the species column, unticked to start with, so step 8 can compare them.
 
