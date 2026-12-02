@@ -202,7 +202,7 @@ button.stale { background:#facc15; border-color:#a16207; color:#3b2a05; box-shad
     <button class="secondary" id="notstay-add">Add another column</button>
     <p class="status" id="s2b-note"></p>
     <h3 style="margin:8px 0 0">Ways to compare animals</h3>
-    <p class="help">Tick the columns you may want to compare animals by, such as size or sex. Step 8 compares by one of them, and can switch to another without starting over. The list holds the age group, which step 6 works out from the date of birth, and your file's columns with 2 to 100 different values, other than the species column and the columns chosen in step 2 for the animal ID, the dates, and the intake and outcome types. Leave unticked a column recorded when an animal leaves, such as an outcome subtype or the animal's condition at outcome: it describes how a stay ended, so comparing stays by it mixes the outcome into the comparison.</p>
+    <p class="help">Tick the columns you may want to compare animals by, such as size or sex. Step 8 compares by one of them, and can switch to another without starting over. The list holds the age group, which step 6 works out from the date of birth, and your file's columns with 2 to 100 different values, other than the columns chosen in step 2 for the animal ID, the dates, and the intake and outcome types. The species column is listed while two or more species are ticked, to compare them. Leave unticked a column recorded when an animal leaves, such as an outcome subtype or the animal's condition at outcome: it describes how a stay ended, so comparing stays by it mixes the outcome into the comparison.</p>
     <div class="help" id="carry-cols" style="columns: 2 240px"></div>
   </section>
 
@@ -1100,14 +1100,17 @@ function buildAnimals() {
 }
 // The columns the prepared data carries for the analysis to group animals by:
 // any column of the export with 2 to CARRY_MAX values, other than those
-// step 2 matches to a field every analysis reads and the species column, and
-// the age group. The size column and the age group are ticked to start with.
+// step 2 matches to a field every analysis reads and the species column; the
+// species column itself while two or more species are ticked; and the age
+// group. The size column and the age group are ticked to start with.
 const CARRY_MAX = 100;
 let carried = null;
 function carryCandidates() {
   const m = mapping(), skip = new Set([m.animal_id, m.intake_date, m.outcome_date, m.intake_type, m.outcome_type, m.dob, $('species-col').value]);
   const out = header.filter(h => h && !skip.has(h)).map(h => ({ col: h, n: valueCounts(h, false).length }))
     .filter(c => c.n >= 2 && c.n <= CARRY_MAX).map(c => ({ ...c, label: `${c.col} (${c.n} values)` }));
+  const species = $('species-col').value, ticked = speciesList().length;
+  if (species && ticked >= 2) out.push({ col: species, label: `${species}, the species ticked above (${ticked} values)` });
   if (m.dob) out.push({ col: 'age_group', label: 'age group, from the date of birth (step 6)' });
   return out;
 }
@@ -1128,6 +1131,11 @@ function drawCarry() {
     };
     box.append(lab);
   });
+}
+// The ticked columns that the list offers, by their names in the export.
+function carriedNames() {
+  const names = new Set(carryCandidates().map(c => c.col));
+  return [...(carried || [])].filter(c => names.has(c));
 }
 // The carried columns as the prepared data names them: the size column as
 // animal_size, the others by their own names.
@@ -1151,7 +1159,7 @@ function buildSpeciesValues() {
     lab.innerHTML = `<input type="checkbox" id="species-${j}" ${speciesChosen.has(v) ? 'checked' : ''}> ${esc(shownLabel(v))} (${n.toLocaleString()} rows)`;
     lab.querySelector('input').onchange = (e) => {
       e.target.checked ? speciesChosen.add(v) : speciesChosen.delete(v);
-      drawNotStay(); animalsCheck();
+      drawNotStay(); drawCarry(); animalsCheck();
     };
     box.append(lab);
   });
@@ -2690,7 +2698,7 @@ function prepFacts() {
     species: speciesList().join(' | '),
     export_rows: rows.length,
     export_columns: header.length,
-    columns_carried: (carried ? [...carried] : []).join(' | ') || 'none',
+    columns_carried: carriedNames().join(' | ') || 'none',
     cut_by_date_guess: !guess ? 'unknown' : guess.start === 'outcome' && guess.end === 'outcome' ? 'outcome date'
       : guess.end === 'outcome' ? 'intake and outcome date' : guess.start === 'outcome' ? 'outcome date at start' : 'intake date or none',
   };

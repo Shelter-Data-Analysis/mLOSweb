@@ -4,9 +4,9 @@ Each release lists what changed for a visitor to the page, and whether any chang
 
 ## Unreleased
 
-**Numbers.** No numbers move. Step 3 lists the species as boxes to tick, and a run with one species ticked prepares the same data as before. Ticking more than one, such as DOG and PUPPY, keeps the rows of every species ticked; such a study was not possible before.
+**Numbers.** No numbers move. Step 3 lists the species as boxes to tick, and a run with one species ticked prepares the same data as before. Ticking more than one, such as DOG and PUPPY, keeps the rows of every species ticked; such a study was not possible before. While two or more species are ticked, "Ways to compare animals" lists the species column, unticked to start with, so step 8 can compare them.
 
-**Text.** When more than one species is ticked, a box in step 3 advises analyzing each animal type separately. The note under step 3 counts the rows of all the species ticked. The `species:` line of the step 11 summary lists the species ticked, separated by ` | `. A ShelterDataPrep configuration written by the page records the species ticked as a list; one written by an earlier version, with one species, still fills in the steps.
+**Text.** When more than one species is ticked, a box in step 3 advises analyzing each animal type separately. The note under step 3 counts the rows of all the species ticked. The `species:` line of the step 11 summary lists the species ticked, separated by ` | `. A ShelterDataPrep configuration written by the page records the species ticked as a list; one written by an earlier version, with one species, still fills in the steps. The `columns_carried:` line names only the ticked columns that step 3 lists, so a column ticked and then dropped from the list, such as the species column after all but one species is unticked, is left out.
 
 ## 0.5.0 (2026-11-29)
 

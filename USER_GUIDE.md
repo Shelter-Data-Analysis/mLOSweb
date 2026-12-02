@@ -83,7 +83,7 @@ Each shelter's software names its columns its own way. For each item (animal ID,
 
 1. Pick the **Species column**, then tick each species to study under **Species to study**. Tick more than one when the shelter records one kind of animal under several names, such as DOG and PUPPY. When more than one is ticked, a box advises analyzing each animal type separately: types usually differ in how long they stay and how they leave, and one analysis blends them. To study each type, tick one at a time and run the page again for each.
 2. Under **Records that are not shelter stays**, pick a column, then tick its values that mark records to set aside, such as dead on arrival, quarantine holds, or boarding for another agency. **Add another column** adds a second rule.
-3. Under **Ways to compare animals**, tick each column that might be worth comparing animals by, such as size or sex. The list holds the age group and the columns with 2 to 100 different values. Step 8 compares by one of them at a time.
+3. Under **Ways to compare animals**, tick each column that might be worth comparing animals by, such as size or sex. The list holds the age group and the columns with 2 to 100 different values. While two or more species are ticked, it also holds the species column, so a combined study can still compare the species. Step 8 compares by one of them at a time.
 
 Leave unticked any column recorded when an animal leaves, such as an outcome subtype or the condition at outcome. Comparing stays by how they ended mixes the outcome into the comparison.
 
