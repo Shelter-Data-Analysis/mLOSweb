@@ -2,6 +2,12 @@
 
 Each release lists what changed for a visitor to the page, and whether any change can move a number in a result.
 
+## Unreleased
+
+**Numbers.** No numbers move. Step 3 lists the species as boxes to tick, and a run with one species ticked prepares the same data as before. Ticking more than one, such as DOG and PUPPY, keeps the rows of every species ticked; such a study was not possible before. While two or more species are ticked, "Ways to compare animals" lists the species column, unticked to start with, so step 8 can compare them.
+
+**Text.** When more than one species is ticked, a box in step 3 advises analyzing each animal type separately. The note under step 3 counts the rows of all the species ticked. The `species:` line of the step 11 summary lists the species ticked, separated by ` | `. A ShelterDataPrep configuration written by the page records the species ticked as a list; one written by an earlier version, with one species, still fills in the steps. The `columns_carried:` line names only the ticked columns that step 3 lists, so a column ticked and then dropped from the list, such as the species column after all but one species is unticked, is left out.
+
 ## 0.5.0 (2026-11-29)
 
 **Numbers.** One change can move a number. In step 8, an outcome type containing FOUND EXP, LOST EXP, or HOME EXP starts as not a stay, ahead of every other guess, and one containing THEFT, or ESC with no letter before it, starts as non-live. Before, LOST EXP started as non-live, FOUND EXP and HOME EXP started with no guess, and ESC and THEFT started with no guess unless another word gave one; ESCAPED was non-live then as now, and RESCUE stays other live. For Orange County's export in `OC_raw.csv.gz`, FOUND EXP (1,060 rows), LOST EXP (1,740 rows), and HOME EXP (2 rows) start as not a stay, and those rows are removed. A run that keeps the starting answers for such a type gives different results; a run whose answers set each type gives the same results. The other exports checked (`CIall_raw.csv.gz`, `IR_raw.csv.gz`, `LA_raw.csv.gz`, `LB_raw.csv.gz`, `MV_raw.csv.gz`, and San Diego County DAS's export of 2024-12-27) have no outcome type whose starting guess changes.
