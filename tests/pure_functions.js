@@ -163,6 +163,16 @@ same('guessOutcome, RTF is other live', guessOutcome('RTF'), 'T');
 same('guessOutcome, DISPOSAL is non-live', guessOutcome('DISPOSAL'), 'N');
 same('guessOutcome, an unknown label has no guess', guessOutcome('ZEBRA'), '');
 
+// ---------- speciesCut and listText ----------
+// Step 3 keeps every species ticked and removes the rest, so a shelter that
+// records dogs as DOG and PUPPY can study both.
+same('speciesCut, one species ticked', speciesCut(['DOG', 'CAT', 'PUPPY'], ['DOG']), ['CAT', 'PUPPY']);
+same('speciesCut, two species ticked', speciesCut(['DOG', 'CAT', 'PUPPY'], ['DOG', 'PUPPY']), ['CAT']);
+same('speciesCut, every species ticked removes nothing', speciesCut(['DOG', 'CAT'], ['CAT', 'DOG']), []);
+same('listText, one name', listText(['DOG']), 'DOG');
+same('listText, two names', listText(['DOG', 'PUPPY']), 'DOG and PUPPY');
+same('listText, three names take a serial comma', listText(['DOG', 'PUPPY', 'CAT']), 'DOG, PUPPY, and CAT');
+
 // ---------- verdict ----------
 for (const f of failures) say('FAILED ' + f);
 say(failures.length ? `${failures.length} of ${checks} checks failed` : `ok: ${checks} checks`);

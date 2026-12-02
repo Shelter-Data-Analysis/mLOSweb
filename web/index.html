@@ -188,12 +188,15 @@ button.stale { background:#facc15; border-color:#a16207; color:#3b2a05; box-shad
   <section id="s2b" class="locked" inert>
     <span class="step">Step 3</span>
     <h2>Choose the animals to study</h2>
-    <p class="help">The analysis looks at one species at a time: pick the column that names the species, then the species to study. Then list any records that are not real shelter stays, such as animals dead on arrival, quarantine holds, or animals boarded for another agency. The page sets them aside before anything else.</p>
+    <p class="help">Pick the column that names the species, then tick the species to study. Tick more than one when a shelter records one kind of animal under several names, such as DOG and PUPPY. Then list any records that are not real shelter stays, such as animals dead on arrival, quarantine holds, or animals boarded for another agency. The page sets them aside before anything else.</p>
     <div class="grid2">
       <label for="species-col">Species column</label><select id="species-col"></select>
-      <label for="species-val">Species to study</label><select id="species-val"></select>
     </div>
+    <fieldset id="species-box" style="border:0; padding:0; margin:8px 0 0"><legend style="padding:0">Species to study</legend>
+      <div class="help" id="species-vals" style="columns: 2 240px; margin-top:4px"></div>
+    </fieldset>
     <p class="status warn" id="species-warn" hidden></p>
+    <div class="notice" id="species-mixed" role="alert" hidden></div>
     <h3 style="margin:8px 0 0">Records that are not shelter stays</h3>
     <div id="notstay-rules" style="display:flex; flex-direction:column; gap:10px"></div>
     <button class="secondary" id="notstay-add">Add another column</button>
@@ -779,7 +782,7 @@ function readAnswers(text) {
   } catch (e) { return null; }
 }
 function configAnswers() {
-  return { mapping: mapping(), species: [$('species-col').value, $('species-val').value],
+  return { mapping: mapping(), species: [$('species-col').value, speciesList()],
            notStay: notStay.filter(r => r.col).map(r => ({ col: r.col, values: [...r.values] })),
            dateFormat, window: [$('win-start').value, $('win-end').value], ages: ageGroups(),
            carried: [...(carried || [])] };
@@ -790,8 +793,9 @@ function restoreConfig(a) {
   if (missing.length) throw new Error(`your file has no column named ${missing.join(', ')}`);
   for (const f of FIELDS) $('map-' + f.key).value = a.mapping[f.key] || '';
   $('species-col').value = a.species[0];
+  // A file written before species were ticked holds one species as a string.
+  speciesChosen = new Set([].concat(a.species[1] || []));
   buildSpeciesValues();
-  $('species-val').value = a.species[1];
   notStay = a.notStay.length ? a.notStay.map(r => ({ col: r.col, values: new Set(r.values) })) : [{ col: '', values: new Set() }];
   drawNotStay();
   carried = a.carried ? new Set(a.carried) : null;
@@ -1050,13 +1054,15 @@ function columnsCheck() {
 const VALUE_LIST_MAX = 100, LISTED_SHARE_MIN = 0.9, NOTSTAY_RULES_MAX = 3;
 const cellValue = (v) => (v || '').trim() || '_UNKNOWN_';
 let notStay = [{ col: '', values: new Set() }];
+// The species ticked in step 3, as values of the species column.
+let speciesChosen = new Set();
 function valueCounts(col, withinSpecies) {
   const i = header.indexOf(col);
   if (i < 0) return [];
-  const si = header.indexOf($('species-col').value), sv = $('species-val').value;
+  const si = header.indexOf($('species-col').value);
   const c = {};
   for (const r of rows) {
-    if (withinSpecies && si >= 0 && sv && cellValue(r[si]) !== sv) continue;
+    if (withinSpecies && si >= 0 && speciesChosen.size && !speciesChosen.has(cellValue(r[si]))) continue;
     const v = cellValue(r[i]);
     c[v] = (c[v] || 0) + 1;
   }
@@ -1082,7 +1088,8 @@ function columnOptions(selected, none) {
 function buildAnimals() {
   const guess = header.find(h => /animal.?type|species/i.test(h)) || '';
   $('species-col').innerHTML = columnOptions(guess, '(choose)');
-  $('species-col').onchange = () => { buildSpeciesValues(); drawNotStay(); drawCarry(); animalsCheck(); };
+  $('species-col').onchange = () => { speciesChosen = new Set(); buildSpeciesValues(); drawNotStay(); drawCarry(); animalsCheck(); };
+  speciesChosen = new Set();
   buildSpeciesValues();
   notStay = [{ col: '', values: new Set() }];
   drawNotStay();
@@ -1128,16 +1135,55 @@ function carriedColumns(age) {
   const m = mapping(), names = new Set(carryCandidates().map(c => c.col));
   return [...(carried || [])].filter(c => names.has(c) && (c !== 'age_group' || age)).map(c => c === m.animal_size ? 'animal_size' : c);
 }
+// The species are ticked, like the values of a rule below. A tick changes
+// the state without redrawing the list, so the page's check for a changed
+// answer still finds the box inside step 3.
 function buildSpeciesValues() {
   const counts = valueCounts($('species-col').value, false);
-  const sel = $('species-val');
-  const u = unlisted(counts);
-  sel.innerHTML = '<option value="">(choose)</option>' +
-    counts.slice(0, VALUE_LIST_MAX).map(([v, n]) => `<option value="${esc(v)}">${esc(shownLabel(v))} (${n.toLocaleString()} rows)</option>`).join('') +
-    (u.values ? `<option value="" disabled>${esc(unlistedText(u))}</option>` : '');
+  const box = $('species-vals'), u = unlisted(counts);
+  const listed = new Set(counts.slice(0, VALUE_LIST_MAX).map(([v]) => v));
+  speciesChosen = new Set([...speciesChosen].filter(v => listed.has(v)));
+  box.replaceChildren();
+  if (!$('species-col').value) box.textContent = 'Choose the species column first.';
+  counts.slice(0, VALUE_LIST_MAX).forEach(([v, n], j) => {
+    const lab = document.createElement('label');
+    lab.style.display = 'block';
+    lab.innerHTML = `<input type="checkbox" id="species-${j}" ${speciesChosen.has(v) ? 'checked' : ''}> ${esc(shownLabel(v))} (${n.toLocaleString()} rows)`;
+    lab.querySelector('input').onchange = (e) => {
+      e.target.checked ? speciesChosen.add(v) : speciesChosen.delete(v);
+      drawNotStay(); animalsCheck();
+    };
+    box.append(lab);
+  });
+  if (u.values) {
+    const more = document.createElement('div');
+    more.textContent = 'And ' + unlistedText(u) + '.';
+    box.append(more);
+  }
   $('species-warn').textContent = u.poor ? POOR_COLUMN : '';
   $('species-warn').hidden = !u.poor;
-  sel.onchange = () => { drawNotStay(); animalsCheck(); };
+}
+// The species ticked, in the order the list shows them.
+function speciesList() {
+  return valueCounts($('species-col').value, false).map(([v]) => v).filter(v => speciesChosen.has(v));
+}
+// Names joined for a sentence, with a serial comma: "A", "A and B", "A, B, and C".
+function listText(items) {
+  if (items.length < 3) return items.join(' and ');
+  return items.slice(0, -1).join(', ') + ', and ' + items[items.length - 1];
+}
+// The values of the species column that the preparation removes: every value
+// not ticked.
+function speciesCut(values, chosen) {
+  return values.filter(v => !chosen.includes(v));
+}
+const MIXED_SPECIES = 'Analyzing each animal type separately is advised.';
+function mixedNote(chosen) {
+  const box = $('species-mixed');
+  box.hidden = chosen.length < 2;
+  box.innerHTML = box.hidden ? '' :
+    `<p><strong>More than one species is ticked: ${esc(listText(chosen.map(shownLabel)))}. ${MIXED_SPECIES}</strong></p>` +
+    '<p>Animal types usually differ in how long they stay and how they leave, so one analysis of several types blends their curves into one that may describe none of them. To study each type, tick one at a time and run the page again for each.</p>';
 }
 function drawNotStay() {
   const wrap = $('notstay-rules');
@@ -1168,27 +1214,28 @@ function drawNotStay() {
   $('notstay-add').disabled = notStay.length >= NOTSTAY_RULES_MAX;
 }
 function animalsCheck() {
-  const col = $('species-col').value, val = $('species-val').value;
+  const col = $('species-col').value, chosen = speciesList();
   const note = $('s2b-note');
-  if (!col || !val) {
+  mixedNote(col ? chosen : []);
+  if (!col || !chosen.length) {
     note.className = 'status warn';
-    note.textContent = 'Choose the species column and the species to study before preparing the data.';
+    note.textContent = 'Choose the species column and tick the species to study before preparing the data.';
     return ['choose the species'];
   }
-  const total = valueCounts(col, false).find(([v]) => v === val)[1];
+  const total = valueCounts(col, false).filter(([v]) => speciesChosen.has(v)).reduce((a, [, n]) => a + n, 0);
   const removed = notStay.filter(r => r.col && r.values.size).reduce((s, r) =>
     s + valueCounts(r.col, true).filter(([v]) => r.values.has(v)).reduce((a, [, n]) => a + n, 0), 0);
   note.className = 'status';
-  note.textContent = `${total.toLocaleString()} rows of ${shownLabel(val)}` +
+  note.textContent = `${total.toLocaleString()} rows of ${listText(chosen.map(shownLabel))}` +
     (removed ? `; ${removed.toLocaleString()} of them marked as not shelter stays` + (notStay.filter(r => r.col && r.values.size).length > 1 ? ' (a row matched by two columns is counted twice here)' : '') : '') + '.';
   if ($('config-yaml') && !ownConfig) $('config-yaml').textContent = configYaml();
   return [];
 }
 function selectionSteps() {
   const lines = [];
-  const col = $('species-col').value, val = $('species-val').value;
-  if (col && val) {
-    const others = valueCounts(col, false).map(([v]) => v).filter(v => v !== val);
+  const col = $('species-col').value, chosen = speciesList();
+  if (col && chosen.length) {
+    const others = speciesCut(valueCounts(col, false).map(([v]) => v), chosen);
     if (others.length) lines.push(`  - cut: {${JSON.stringify(stepKey(col))}: ${JSON.stringify(others)}}`);
   }
   for (const r of notStay) if (r.col && r.values.size)
@@ -2640,7 +2687,7 @@ function prepFacts() {
   const facts = exportFacts(), guess = facts && cutGuess(facts);
   return {
     ...loadFacts(),
-    species: $('species-val').value,
+    species: speciesList().join(' | '),
     export_rows: rows.length,
     export_columns: header.length,
     columns_carried: (carried ? [...carried] : []).join(' | ') || 'none',

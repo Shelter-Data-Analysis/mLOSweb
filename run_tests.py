@@ -24,7 +24,7 @@ JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Help
 # with 'const NAME = [' and ends with a line that holds '];' alone.
 CONSTANTS = ["fullYear", "EDGE", "addDay"]
 LISTS = ["FORMATS", "TIMES", "OUTCOME_GUESSES"]
-FUNCTIONS = ["parseCSV", "checksum", "timeOk", "timeShape", "readDate", "validDate", "cutShape", "guessOutcome"]
+FUNCTIONS = ["listText", "speciesCut", "parseCSV", "checksum", "timeOk", "timeShape", "readDate", "validDate", "cutShape", "guessOutcome"]
 
 
 def extract(page):
